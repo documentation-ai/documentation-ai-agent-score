@@ -7,7 +7,7 @@ import {
   type AfdocsSample,
 } from './afdocs/runAfdocs';
 import { emptyAnswerability } from './answerability/emptyAnswerability';
-import { checkAgentSkills, checkLlmsFullTxt, checkMcpServer } from './checks/agentProtocols';
+import { checkAgentCard, checkAgentSkills, checkLlmsFullTxt, checkMcpServer } from './checks/agentProtocols';
 import type { BaseCheckInput, CheckInput } from './checks/checkInput';
 import { checkCrawlerPermissions, checkSitemapCoverage } from './checks/crawlerAccess';
 import {
@@ -81,6 +81,7 @@ export async function runTechnicalAssessment(
     const early = Promise.all([
       checkLlmsFullTxt(base),
       checkAgentSkills(base),
+      checkAgentCard(base),
       checkCrawlerPermissions(base),
     ]);
 
@@ -111,7 +112,7 @@ export async function runTechnicalAssessment(
     const afdocsDone = runChecksAndAnnounce();
     const pageStage = runPageChecksWhenSampled();
 
-    const [afdocs, page, [llmsFull, skills, crawlers]] = await Promise.all([
+    const [afdocs, page, [llmsFull, skills, agentCard, crawlers]] = await Promise.all([
       afdocsDone,
       pageStage,
       early,
@@ -128,7 +129,7 @@ export async function runTechnicalAssessment(
       page.apiSpec,
       page.deprecations,
     ];
-    const additionalChecks = [page.mcp, llmsFull, skills];
+    const additionalChecks = [page.mcp, llmsFull, skills, agentCard];
     const answerability = input.answerabilityPlanned
       ? emptyAnswerability('pending')
       : emptyAnswerability(

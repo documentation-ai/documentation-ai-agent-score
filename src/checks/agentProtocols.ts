@@ -8,8 +8,8 @@ import {
 } from './checkInput';
 
 /**
- * Newer agent interfaces a docs site can offer: llms-full.txt, an MCP server
- * and published agent skills. Reported outside the score, with evidence:
+ * Newer agent interfaces a docs site can offer: llms-full.txt, an MCP server,
+ * published agent skills and an agent card. Reported outside the score, with evidence:
  * their absence is not evidence of poor readiness, and adopting an optional
  * protocol earns no points.
  */
@@ -84,7 +84,7 @@ async function firstMcpEndpoint(input: CheckInput, urls: string[]): Promise<Foun
 
 /** An MCP server card at /.well-known/mcp/server-card.json, under the docs or the site root. */
 async function findServerCard(input: CheckInput): Promise<FoundMcp | null> {
-  for (const root of uniqueUrls([input.target.scopeRoot, input.scopeRoot.origin])) {
+  for (const root of docsAndOriginRoots(input)) {
     const result = await fetchText(input, `${root}/.well-known/mcp/server-card.json`, { accept: 'application/json' });
     if ('response' in result && result.response.status === 200 && isServerCard(result.body)) {
       return { url: result.response.url, message: `An MCP server is described at ${result.response.url}.` };
@@ -140,7 +140,7 @@ function isServerCard(body: string): boolean {
 }
 
 export async function checkAgentSkills(input: BaseCheckInput): Promise<AdditionalCheck> {
-  const roots = uniqueUrls([input.target.scopeRoot, input.scopeRoot.origin]);
+  const roots = docsAndOriginRoots(input);
   const candidates = roots.flatMap((root) => [
     `${root}/.well-known/agent-skills/index.json`,
     `${root}/.well-known/skills/index.json`,
@@ -159,12 +159,24 @@ export async function checkAgentSkills(input: BaseCheckInput): Promise<Additiona
       );
     }
   }
+
+  // A single skill.md at the root, which some sites publish without an index.
+  const skillFiles = roots.map((root) => `${root}/skill.md`);
+  for (const url of skillFiles) {
+    const result = await fetchText(input, url, { accept: 'text/markdown' });
+    if (!('response' in result) || result.response.status !== 200) continue;
+    if (isSkillFile(result.body)) {
+      return protocolCheck('agent-skills', 'pass', `A skill.md is published at ${result.response.url}.`, [
+        result.response.url,
+      ]);
+    }
+  }
   return protocolCheck(
     'agent-skills',
     'fail',
-    'No agent skills index was found at /.well-known/agent-skills/index.json.',
+    `No agent skills index was found at /.well-known/agent-skills/index.json, and no skill.md at ${skillFiles.join(' or ')}.`,
     [],
-    'Publish an Agent Skills index at /.well-known/agent-skills/index.json with a SKILL.md for your main tasks, so agents can load task instructions without reading every page.',
+    'Publish an Agent Skills index at /.well-known/agent-skills/index.json with a SKILL.md for your main tasks, or a single skill.md at the root of your docs, so agents can load task instructions without reading every page.',
   );
 }
 
@@ -178,10 +190,63 @@ function skillCount(body: string): number {
   }
 }
 
+/** A skill file opens with frontmatter naming and describing the skill (the Agent Skills specification). */
+function isSkillFile(body: string): boolean {
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(body.trimStart())?.[1] ?? '';
+  return /^name:[ \t]*\S/m.test(frontmatter) && /^description:[ \t]*\S/m.test(frontmatter);
+}
+
+/**
+ * An A2A agent card at /.well-known/agent-card.json, under the docs or the site
+ * root, or at /.well-known/agent.json, where A2A 0.2 and earlier put it.
+ */
+export async function checkAgentCard(input: BaseCheckInput): Promise<AdditionalCheck> {
+  const candidates = [
+    ...docsAndOriginRoots(input).map((root) => `${root}/.well-known/agent-card.json`),
+    `${input.scopeRoot.origin}/.well-known/agent.json`,
+  ];
+  for (const url of candidates) {
+    const result = await fetchText(input, url, { accept: 'application/json' });
+    if (!('response' in result) || result.response.status !== 200) continue;
+    if (isAgentCard(result.body)) {
+      return protocolCheck('agent-card', 'pass', `Agent card found at ${result.response.url}.`, [result.response.url]);
+    }
+  }
+  return protocolCheck(
+    'agent-card',
+    'fail',
+    `No agent card found at ${candidates.join(' or ')}.`,
+    [],
+    'Publish an A2A agent card at /.well-known/agent-card.json with your site name, description and skills, so agents can discover what your product offers in one request.',
+  );
+}
+
+/**
+ * An agent card names its agent, and says where to reach it or what it can do:
+ * a JSON object with a name and a url or a skills list. Anything else served at
+ * the address, such as a page or an error document, is not one.
+ */
+function isAgentCard(body: string): boolean {
+  try {
+    const card = JSON.parse(body) as unknown;
+    if (!card || typeof card !== 'object' || Array.isArray(card)) return false;
+    const { name, skills, url } = card as { name?: unknown; skills?: unknown; url?: unknown };
+    return typeof name === 'string' && name.trim() !== '' && (Array.isArray(skills) || typeof url === 'string');
+  } catch {
+    return false;
+  }
+}
+
+/** The docs' own root, then the site's origin when the docs live under a path. */
+function docsAndOriginRoots(input: BaseCheckInput): string[] {
+  return uniqueUrls([input.target.scopeRoot, input.scopeRoot.origin]);
+}
+
 const TITLES: Record<string, string> = {
   'llms-full-txt': 'llms-full.txt is available',
   'mcp-server': 'MCP server is discoverable',
   'agent-skills': 'Agent skills are published',
+  'agent-card': 'Agent card is published',
 };
 
 function protocolCheck(

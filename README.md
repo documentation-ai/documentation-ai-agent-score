@@ -18,7 +18,7 @@ One points table on the same scale as the open [AFDocs](https://afdocs.dev) stan
 | **Freshness** | up to 21 | Links and section anchors on the pages work, pages say when they were last changed, sitemap entries still exist, and, when the site publishes an OpenAPI spec, the endpoints the docs mention exist in it and deprecated ones are marked. |
 | **Answerability** | 28 | An AI agent answers 5 to 8 real questions written from the sampled pages, fetching pages without JavaScript. Each answer is checked for reaching the right page, agreeing with the sentence it came from, and being backed by the passages it cites. Needs `--ai` and your own API key. |
 
-MCP server, llms-full.txt and agent skills are reported but not scored. Grades: A+ is 97 and above, A 90 and above, B 80, C 70, D 60, and F below 60. AFDocs' caps apply: no llms.txt holds a site at 59. Without Answerability the score is out of the other points and the report says so. Every report records its `methodology.version`; scores from different versions are not comparable.
+MCP server, llms-full.txt, agent skills and the agent card are reported but not scored. Grades: A+ is 97 and above, A 90 and above, B 80, C 70, D 60, and F below 60. AFDocs' caps apply: no llms.txt holds a site at 59. Without Answerability the score is out of the other points and the report says so. Every report records its `methodology.version`; scores from different versions are not comparable.
 
 ## Command line
 

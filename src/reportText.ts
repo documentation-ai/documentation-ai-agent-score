@@ -109,6 +109,7 @@ const VERIFY_STEPS: Record<string, string> = {
   'api-spec-match': 'Every `METHOD /path` the docs mention appears under `paths` in the OpenAPI file.',
   'deprecation-notices': 'Each use of an operation the spec marks `deprecated: true` says so and names its replacement.',
   'llms-full-txt': '`curl -sI {root}/llms-full.txt` returns 200.',
+  'agent-card': '`curl -s {root}/.well-known/agent-card.json` or `curl -s {origin}/.well-known/agent-card.json` returns JSON with your site name.',
 };
 
 const STATUS_SECTIONS: Array<{ status: ReportCheck['status']; heading: string; noun: string }> = [

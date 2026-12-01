@@ -194,7 +194,7 @@ export interface AgentScoreReport {
   answerability: AnswerabilityResult;
   /** Every scored check, AFDocs and ours, including the Answerability checks once they have run. */
   checks: ReportCheck[];
-  /** Interfaces reported outside the score: MCP server, llms-full.txt, agent skills. */
+  /** Interfaces reported outside the score: MCP server, llms-full.txt, agent skills, agent card. */
   additionalChecks: AdditionalCheck[];
   topFixes: TopFix[];
   /** Paste-ready prompt for a coding agent, built from the failing checks. */
