@@ -105,6 +105,5 @@ describe('checkAgentSkills', () => {
     };
     const check = await checkAgentSkills(input());
     expect(check.status).toBe('missing');
-    expect(check.message).toContain(`${site.origin}/docs/skill.md`);
   });
 });
