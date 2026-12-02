@@ -86,7 +86,12 @@ describe('runTechnicalAssessment', () => {
         'deprecation-notices',
       ]),
     );
-    expect(report.additionalChecks.map((check) => check.id)).toEqual(['mcp-server', 'llms-full-txt', 'agent-skills']);
+    expect(report.additionalChecks.map((check) => check.id)).toEqual([
+      'mcp-server',
+      'llms-full-txt',
+      'agent-skills',
+      'agent-card',
+    ]);
 
     // Every one of our checks carries the points from the table; AFDocs checks carry AFDocs' own.
     for (const check of report.checks) {
@@ -130,6 +135,8 @@ describe('runTechnicalAssessment', () => {
     expect(report.checks.find((check) => check.id === 'crawler-permissions')?.status).toBe('pass');
     expect(report.checks.find((check) => check.id === 'update-info')?.status).toBe('pass');
     expect(report.additionalChecks.find((check) => check.id === 'llms-full-txt')?.status).toBe('missing');
+    expect(report.additionalChecks.find((check) => check.id === 'agent-skills')?.status).toBe('missing');
+    expect(report.additionalChecks.find((check) => check.id === 'agent-card')?.status).toBe('missing');
     expect(report.platform.id).toBe('docusaurus');
     expect(report.site.name).toBe('Acme');
     expect(report.topFixes.length).toBeGreaterThan(0);
