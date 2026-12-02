@@ -8,8 +8,8 @@ import {
 } from './checkInput';
 
 /**
- * Newer agent interfaces a docs site can offer: llms-full.txt, an MCP server
- * and published agent skills. Reported outside the score, with evidence:
+ * Newer agent interfaces a docs site can offer: llms-full.txt, an MCP server,
+ * published agent skills and an agent card. Reported outside the score, with evidence:
  * their absence is not evidence of poor readiness, and adopting an optional
  * protocol earns no points.
  */
@@ -173,9 +173,9 @@ export async function checkAgentSkills(input: BaseCheckInput): Promise<Additiona
   return protocolCheck(
     'agent-skills',
     'fail',
-    'No agent skills index was found at /.well-known/agent-skills/index.json.',
+    'No agent skills index was found at /.well-known/agent-skills/index.json, and no skill.md at the root of the docs.',
     [],
-    'Publish an Agent Skills index at /.well-known/agent-skills/index.json with a SKILL.md for your main tasks, so agents can load task instructions without reading every page.',
+    'Publish an Agent Skills index at /.well-known/agent-skills/index.json with a SKILL.md for your main tasks, or a single skill.md at the root of your docs, so agents can load task instructions without reading every page.',
   );
 }
 
